@@ -1,0 +1,37 @@
+{
+  "name": "ai-writing-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Enterprise Multi-Agent AI Writing Platform",
+  "license": "UNLICENSED",
+  "packageManager": "npm@10.2.4",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20.10.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:api": "turbo run dev --filter=api",
+    "dev:web": "turbo run dev --filter=web",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "test:e2e": "turbo run test:e2e",
+    "typecheck": "turbo run typecheck",
+    "prisma:generate": "npm -w api run prisma:generate",
+    "prisma:migrate": "npm -w api run prisma:migrate",
+    "prisma:seed": "npm -w api run prisma:seed",
+    "docker:up": "docker compose -f deploy/docker/docker-compose.yml up -d",
+    "docker:down": "docker compose -f deploy/docker/docker-compose.yml down",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\""
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "prettier": "^3.2.4",
+    "turbo": "^1.12.5",
+    "typescript": "^5.3.3"
+  }
+}

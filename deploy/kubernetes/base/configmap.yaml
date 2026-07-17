@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-config
+  namespace: aiwp
+data:
+  NODE_ENV: "production"
+  PORT: "4000"
+  API_PREFIX: "api"
+  API_VERSION: "v1"
+  REDIS_HOST: "redis:6379"
+  REDIS_PORT: "6379"
+  QDRANT_URL: "http://qdrant:6333"
+  QDRANT_COLLECTION: "knowledge_chunks"
+  MEILISEARCH_HOST: "http://meilisearch:7700"
+  MINIO_ENDPOINT: "minio"
+  MINIO_PORT: "9000"
+  MINIO_BUCKET: "ai-writer-media"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4318"
+  OTEL_SERVICE_NAME: "ai-writing-api"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: api-secret
+  namespace: aiwp
+type: Opaque
+stringData:
+  DATABASE_URL: "mysql://aiwriter:changeme@mysql:3306/ai_writing"
+  REDIS_PASSWORD: ""
+  JWT_ACCESS_SECRET: "CHANGE_ME_to_a_32char_random_secret_key_"
+  JWT_REFRESH_SECRET: "CHANGE_ME_to_another_32char_secret_key"
+  OPENAI_API_KEY: ""
+  ANTHROPIC_API_KEY: ""
+  MINIO_ACCESS_KEY: "minioadmin"
+  MINIO_SECRET_KEY: "minioadmin"

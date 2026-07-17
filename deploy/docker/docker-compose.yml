@@ -1,0 +1,119 @@
+# ============================================================================
+# Enterprise AI Writing Platform — Local Development Stack
+# Usage: docker compose -f deploy/docker/docker-compose.yml up -d
+# ============================================================================
+version: '3.9'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: aiwp-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: ai_writing
+      MYSQL_USER: aiwriter
+      MYSQL_PASSWORD: aiwriter_pass
+    ports: ['3306:3306']
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost', '-u', 'root', '-prootpass']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: aiwp-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --appendfsync everysec
+    ports: ['6379:6379']
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.4
+    container_name: aiwp-qdrant
+    restart: unless-stopped
+    ports:
+      - '6333:6333'
+      - '6334:6334'
+    volumes:
+      - qdrant-data:/qdrant/storage
+    healthcheck:
+      test: ['CMD-SHELL', 'bash -c ": > /dev/tcp/127.0.0.1/6333" || exit 1']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.9
+    container_name: aiwp-meili
+    restart: unless-stopped
+    environment:
+      MEILI_MASTER_KEY: meili_default_master_key_change_me
+      MEILI_ENV: development
+    ports: ['7700:7700']
+    volumes:
+      - meili-data:/meili_data
+
+  minio:
+    image: minio/minio:latest
+    container_name: aiwp-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - '9000:9000'
+      - '9001:9001'
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:9000/minio/health/live']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # API & Web run via host (npm run dev) during development.
+  # For full-container dev, uncomment:
+  #
+  # api:
+  #   build:
+  #     context: ../../apps/api
+  #     dockerfile: Dockerfile
+  #   container_name: aiwp-api
+  #   restart: unless-stopped
+  #   env_file: ../../apps/api/.env
+  #   ports: ['4000:4000']
+  #   depends_on:
+  #     mysql: { condition: service_healthy }
+  #     redis: { condition: service_healthy }
+  #     qdrant: { condition: service_healthy }
+  #
+  # web:
+  #   build:
+  #     context: ../../apps/web
+  #     dockerfile: Dockerfile
+  #   container_name: aiwp-web
+  #   restart: unless-stopped
+  #   ports: ['5173:80']
+  #   depends_on: [api]
+
+volumes:
+  mysql-data:
+  redis-data:
+  qdrant-data:
+  meili-data:
+  minio-data:
+
+networks:
+  default:
+    name: aiwp

@@ -1,0 +1,50 @@
+groups:
+  - name: aiwp-alerts
+    rules:
+      - alert: APIHighErrorRate
+        expr: |
+          sum(rate(http_requests_total{job="aiwp-api",status=~"5.."}[5m]))
+          / sum(rate(http_requests_total{job="aiwp-api"}[5m])) > 0.02
+        for: 10m
+        labels: { severity: page }
+        annotations:
+          summary: "API error rate above 2%"
+          description: "5xx error rate is {{ $value | humanizePercentage }}"
+
+      - alert: APIHighLatency
+        expr: |
+          histogram_quantile(0.95,
+            sum(rate(http_request_duration_seconds_bucket{job="aiwp-api"}[5m])) by (le)
+          ) > 0.8
+        for: 10m
+        labels: { severity: page }
+        annotations:
+          summary: "API p95 latency above 800ms"
+
+      - alert: QueueDLQDepth
+        expr: bullmq_dlq_depth > 0
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: "Dead-letter queue has {{ $value }} jobs"
+
+      - alert: QueueBacklog
+        expr: bullmq_waiting_jobs > 100
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "Queue backlog growing ({{ $value }} waiting)"
+
+      - alert: LLMBudgetExceeded
+        expr: increase(llm_cost_usd_total[1h]) > 50
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "LLM spend above $50/hour"
+
+      - alert: PodCrashLooping
+        expr: increase(kube_pod_container_status_restarts_total[1h]) > 5
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Pod {{ $labels.pod }} crash-looping"
