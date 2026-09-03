@@ -40,7 +40,7 @@ export function GeneratePage() {
 
     // 2. Open WebSocket for progress
     const socket: Socket = io('/', { auth: { token: token ?? '' }, path: '/socket.io' });
-    socket.on('connect', () => socket.emit('subscribe:job', articleId));
+    socket.on('connect', () => socket.emit('subscribe:job', { jobId: articleId }));
     socket.on('generation.progress', (d) => setProgress(d));
     socket.on('generation.completed', () => {
       setStatus('done');

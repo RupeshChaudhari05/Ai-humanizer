@@ -30,8 +30,8 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   }
 
   /** Run a callback inside a transaction. */
-  async withTransaction<T>(fn: (prisma: PrismaClient) => Promise<T>): Promise<T> {
-    return this.$transaction(fn, {
+  async withTransaction<T>(fn: (prisma: any) => Promise<T>): Promise<T> {
+    return this.$transaction(fn as any, {
       maxWait: 5000,
       timeout: 30000,
     });

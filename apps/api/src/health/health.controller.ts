@@ -13,7 +13,7 @@ export class HealthController {
     private readonly db: PrismaHealthIndicator,
     private readonly prisma: PrismaService,
     @Inject(REDIS_CLIENT) private readonly redis: Redis,
-  ) {}
+  ) { }
 
   @Get()
   @HealthCheck()
@@ -24,13 +24,20 @@ export class HealthController {
   @Get('ready')
   @HealthCheck()
   async readiness() {
-    return this.health.check([
+    const checks = [
       () => this.db.pingCheck('database', this.prisma as any),
-      async () => {
+    ];
+
+    if (process.env.DISABLE_REDIS !== 'true' && process.env.DISABLE_REDIS !== '1') {
+      checks.push(async () => {
         const result = await this.redis.ping();
         if (result !== 'PONG') throw new Error('Redis not responding');
         return { redis: { status: 'up' } };
-      },
-    ]);
+      });
+    } else {
+      checks.push(async () => ({ redis: { status: 'disabled' } }));
+    }
+
+    return this.health.check(checks);
   }
 }

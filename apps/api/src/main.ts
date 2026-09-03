@@ -1,6 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe, Logger } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { ExpressAdapter } from '@nestjs/platform-express';
 const helmet = require('helmet') as any;
 const cors = require('cors') as any;
 import { AppModule } from './app.module';
@@ -13,7 +14,7 @@ async function bootstrap() {
   const config = validateConfig();
   const logger = new Logger('Bootstrap');
 
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create(AppModule, new ExpressAdapter(), {
     logger: ['error', 'warn', 'log', 'debug'],
     bufferLogs: true,
   });

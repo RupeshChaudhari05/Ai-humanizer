@@ -5,8 +5,8 @@
   "description": "Enterprise AI Writing Platform — API (NestJS)",
   "license": "UNLICENSED",
   "scripts": {
-    "build": "nest build",
-    "dev": "nest start --watch",
+    "build": "nest build -p tsconfig.build.json",
+    "dev": "nest start --watch -p tsconfig.build.json",
     "start": "node dist/main.js",
     "start:prod": "NODE_ENV=production node dist/main.js",
     "lint": "eslint \"src/**/*.ts\" --fix",

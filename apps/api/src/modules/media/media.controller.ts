@@ -10,7 +10,7 @@ import { Tenant, Scopes } from '../../common/decorators/public.decorator';
 @ApiBearerAuth()
 @UseGuards(ScopesGuard, TenantGuard)
 export class MediaController {
-  constructor(private readonly service: MediaService) {}
+  constructor(private readonly service: MediaService) { }
 
   @Get() list(@Tenant() tid: string, @Query('articleId') aid?: string) { return this.service.list(tid, aid); }
   @Get(':id') findOne(@Param('id') id: string, @Tenant() tid: string) { return this.service.findById(id, tid); }

@@ -7,7 +7,7 @@ import { sleep } from '../common/utils';
 export class RedisCacheService implements CacheService {
   private readonly logger = new Logger(RedisCacheService.name);
 
-  constructor(@Inject(REDIS_CLIENT) private readonly redis: Redis) {}
+  constructor(@Inject(REDIS_CLIENT) private readonly redis: Redis) { }
 
   async get<T>(key: string): Promise<T | null> {
     const v = await this.redis.get(key);

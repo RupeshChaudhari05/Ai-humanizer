@@ -1,9 +1,8 @@
-import { Injectable } from '@nestjs/common';
-import { Queue } from 'bullmq';
-import { InjectQueue } from '@nestjs/bullmq';
+import { Inject, Injectable } from '@nestjs/common';
 import type { GenerateArticleInput } from '@aiwp/shared';
 import { hashId } from '../../common/utils';
 import { QUEUES } from '@aiwp/shared';
+import { QUEUE_SERVICE, QueueService } from '../queue.service.interface';
 
 const priorityMap: Record<string, number> = { CRITICAL: 1, HIGH: 2, NORMAL: 3, LOW: 4 };
 
@@ -18,10 +17,10 @@ export interface ArticleJobData {
 
 @Injectable()
 export class ArticleGenerationProducer {
-  constructor(@InjectQueue(QUEUES.ARTICLE_GENERATION) private queue: Queue) {}
+  constructor(@Inject(QUEUE_SERVICE) private queue: QueueService) { }
 
   async enqueue(data: ArticleJobData): Promise<string> {
-    const job = await this.queue.add('generate', data, {
+    const job = await this.queue.add(QUEUES.ARTICLE_GENERATION, data, {
       jobId: hashId(data.tenantId, data.input.idempotencyKey ?? data.articleId),
       priority: priorityMap[data.input.priority] ?? 3,
       attempts: 3,

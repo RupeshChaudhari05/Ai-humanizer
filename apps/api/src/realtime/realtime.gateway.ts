@@ -4,6 +4,8 @@ import {
   WebSocketServer,
   OnGatewayConnection,
   OnGatewayDisconnect,
+  SubscribeMessage,
+  MessageBody,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { JwtService } from '@nestjs/jwt';
@@ -21,7 +23,7 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
   @WebSocketServer()
   server!: Server;
 
-  constructor(private readonly jwt: JwtService) {}
+  constructor(private readonly jwt: JwtService) { }
 
   async handleConnection(client: Socket): Promise<void> {
     try {
@@ -42,9 +44,13 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
     this.logger.debug(`Client disconnected id=${client.id}`);
   }
 
-  /** Subscribe a client to a specific job's room. */
-  subscribeToJob(client: Socket, jobId: string): void {
-    client.join(`job:${jobId}`);
+  @SubscribeMessage('subscribe:job')
+  handleSubscribeJob(client: Socket, @MessageBody() data: { jobId?: string } | string): void {
+    const jobId = typeof data === 'string' ? data : data?.jobId;
+    if (jobId) {
+      client.join(`job:${jobId}`);
+      this.logger.debug(`Client joined job room job:${jobId}`);
+    }
   }
 
   emitJobProgress(articleId: string, data: unknown): void {

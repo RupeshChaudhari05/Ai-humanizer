@@ -10,7 +10,7 @@ export class ArticlesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly genProducer: ArticleGenerationProducer,
-  ) {}
+  ) { }
 
   async list(tenantId: string, projectId?: string, status?: string, limit = 20, cursor?: string) {
     return this.prisma.article.findMany({

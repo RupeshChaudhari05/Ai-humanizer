@@ -13,7 +13,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
     @Inject(CACHE_SERVICE) private readonly cache: any,
-  ) {}
+  ) { }
 
   async register(email: string, password: string, fullName: string, orgName?: string, tenantName?: string) {
     // Check uniqueness
@@ -79,7 +79,7 @@ export class AuthService {
   }
 
   private scopesForRoles(roles: string[]): string[] {
-    const map: Record<string, string[]> = { SuperAdmin: ['*'], OrgAdmin: ['articles:*','prompts:*','knowledge:*','users:*','billing:*'], Editor: ['articles:*','prompts:read'], Writer: ['articles:write','articles:read'], Viewer: ['articles:read'] };
+    const map: Record<string, string[]> = { SuperAdmin: ['*'], OrgAdmin: ['articles:*', 'prompts:*', 'knowledge:*', 'users:*', 'billing:*'], Editor: ['articles:*', 'prompts:read'], Writer: ['articles:write', 'articles:read'], Viewer: ['articles:read'] };
     return roles.flatMap((r) => map[r] ?? []);
   }
 }

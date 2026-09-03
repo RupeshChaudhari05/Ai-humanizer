@@ -43,6 +43,7 @@ const envSchema = z.object({
 
   REDIS_KEY_PREFIX: z.string().default('aiwp:'),
   QUEUE_PREFIX: z.string().default('aiwp'),
+  DISABLE_REDIS: z.coerce.boolean().default(false),
 });
 
 export type AppConfig = z.infer<typeof envSchema>;
